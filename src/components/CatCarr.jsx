@@ -1,71 +1,85 @@
 import React from 'react'
-import Carrito from "./Carrito"
-import Catalogo from "./Catalogo"
+import Carrito from './Carrito'
+import Catalogo from './catalogo'
 import AgregarItem from './agregarItem'
-import audi from '../assets/audi.jpg'
+
 import camara from '../assets/camara.jpg'
-import micros from '../assets/micros.jpg'
+import camara2 from '../assets/camara2.jpg'
+import audifono from '../assets/audi.jpg'
+import microfono from '../assets/micros.jpg'
 import tele from '../assets/tele.jpg'
 import { useState } from 'react'
-
-
 export default function CatCarr() {
-  const [products, setProducts] = useState([
-    { nombre: "Camera", descripcion: " Camara profesional", src: camara, cantidad: 4, id: 1354 },
-    { nombre: "Microfono", descripcion: " Microfono profesional", src: micros, cantidad: 4, id: 1355 },
-    { nombre: "Audifonos", descripcion: " Audifonos profesionales", src: audi, cantidad: 4, id: 1356 },
-    { nombre: "Television", descripcion: "Televisión alta definición", src: tele, cantidad: 4, id: 1357 },
-  ]);
 
-  const [productsCarr, setProductsCarr] = useState([]);
+    const [products, setProducts] = useState([
+        { nombre: "Camera", descripcion: "camara profecional etc.", src: camara, cantidad: 4, id: 1 },
+        { nombre: "Audifonos", descripcion: "camara profecional etc.", src: audifono, cantidad: 4, id: 2 },
+        { nombre: "Television", descripcion: "camara profecional etc.", src: tele, cantidad: 4, id: 3 },
+        { nombre: "Camara 2", descripcion: "camara profesional etc.", src: camara2, cantidad: 4, id: 4 },
+        { nombre: "Micro inalambrico", descripcion: "camara profecional etc.", src: microfono, cantidad: 4, id: 5 }
+      
+    ])
 
-  const agregar = (id) => {
-    /*Si el producto esta en catalogo o es menor o igual a 0 se queda asi */
-    const productoCatalogo = products.find((p) => p.id === id);
-    if (!productoCatalogo || productoCatalogo.cantidad <= 0) return;
+    const [productsCarr, setProductsCarr] = useState([])
 
-    const nuevoCatalogo = products.map((p) =>
-      p.id === id ? { ...p, cantidad: p.cantidad - 1 } : p
-    );
+    const agregar = (id) => {
 
-    const existeEnCarrito = productsCarr.find((p) => p.id === id);
-    let nuevoCarrito;
-    if (existeEnCarrito) {
-      nuevoCarrito = productsCarr.map((p) =>
-        p.id === id ? { ...p, cantidad: p.cantidad + 1 } : p
-      );
-    } else {
-      nuevoCarrito = [...productsCarr, { ...productoCatalogo, cantidad: 1 }];
+        const copiaProducts = [...products]
+
+        const product = copiaProducts.find((p) => (p.id==id))
+
+        if (product.cantidad==0)
+            return
+
+        copiaProducts.map((product)=> (product.id == id? product.cantidad = product.cantidad-1: product) )
+        setProducts(copiaProducts)
+
+        
+        if(productsCarr.length>0)
+        {
+            const copiaProductsCarr = [...productsCarr]
+           
+            if (copiaProductsCarr.find((p)=>(p.id===id)) )
+                {
+                    copiaProductsCarr.map((product)=> (product.id === id? product.cantidad = product.cantidad+1: product) )
+                    setProductsCarr(copiaProductsCarr)
+                    
+        
+                }
+                else
+                {
+                    const product = copiaProducts.find((p)=>(p.id===id))
+                    setProductsCarr([...copiaProductsCarr, {...product, cantidad:1}])
+                }
+
+        }
+        else
+        {
+            const product = copiaProducts.find((p)=>(p.id===id))
+            setProductsCarr([{...product, cantidad:1}])
+        }
     }
 
-    setProducts(nuevoCatalogo);
-    setProductsCarr(nuevoCarrito);
-  };
+    const eliminar = (id) => {
 
-  const eliminar = (id) => {
-    /*Busca si el producto esta en el catalogo si no no hace nada*/
-    const productoCarrito = productsCarr.find((p) => p.id === id);
-    if (!productoCarrito) return;
+        const copiaProductsCarr = [...productsCarr]
+        const product = productsCarr.find((p)=>(p.id==id))
+        const nuevaCopiaProductsCarr = copiaProductsCarr.filter((p)=>(p.id!==id))  
+         
+        setProductsCarr(nuevaCopiaProductsCarr)
+        const cantidad = product.cantidad
 
-    /*Cuando recorrey ecnuentra el articulo suma la cantidad del carrito a la cantidad del catalogo para que regrese al catalogo */
-    const nuevoCatalogo = products.map((p) =>
-      p.id === id ? { ...p, cantidad: p.cantidad + productoCarrito.cantidad} : p
-    );
+        const copiaProducts = [...products]
+        copiaProducts.map((product)=> (product.id == id? product.cantidad = product.cantidad+cantidad: product) )
+        setProducts(copiaProducts)
+        
+    }
 
-
-    const nuevoCarrito = productsCarr.filter((p) => p.id !== id);
-    
-
-    setProducts(nuevoCatalogo);
-    setProductsCarr(nuevoCarrito);
-  };
-
-  return (
-    <div>
-      <AgregarItem></AgregarItem>
-      <Catalogo products={products} onClick={agregar} />
-      <Carrito products={productsCarr} onClick={eliminar} />
-      
-    </div>
-  );
+    return (
+        <div className=' flex flex-col justify-between h-screen'  style={{ height: "calc(100vh - 2.5rem)" }}>
+            <AgregarItem products={products} setProducts={setProducts}></AgregarItem>
+            <Catalogo products={products} onClick={agregar}></Catalogo>
+            <Carrito products={productsCarr} onClick={eliminar}></Carrito>
+        </div>
+    )
 }
